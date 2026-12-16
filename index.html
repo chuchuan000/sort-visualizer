@@ -289,9 +289,28 @@
     border: 1px solid rgba(160,225,255,.30); cursor: pointer;
     font-family: inherit; transition: all .18s ease; }
   input[type=text] { cursor: text; background: rgba(6,12,26,.85); font-family: var(--mono); font-size: 12px; }
-  select { background: #0b1426; color: #cfe9ff; }
-  select optgroup { background: #081020; color: var(--cyan); font-style: normal; }
-  select option { background: #0b1426; color: #cfe9ff; }
+  select { background: #0b1426; color: #e8f7ff; font-weight: 500; }
+  select optgroup {
+    background: #07101f;
+    color: #8ee7ff;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: .12em;
+    font-style: normal;
+    padding: 5px 0 3px;
+  }
+  select option {
+    background: #0b1426;
+    color: #e8f7ff;
+    font-size: 13px;
+    font-weight: 500;
+    padding: 5px 8px 5px 18px;
+  }
+  select option:checked {
+    background: linear-gradient(90deg, rgba(143,232,255,.32), rgba(170,150,255,.22));
+    color: #ffffff;
+    font-weight: 700;
+  }
   select:focus, button:focus-visible, input[type=text]:focus { outline: 1px solid var(--cyan); outline-offset: 1px; }
   .controls button { position: relative; isolation: isolate; overflow: hidden; }
   .controls button::before { content: ""; position: absolute; left: 50%; top: 50%; width: 150%;
@@ -483,9 +502,21 @@
                 box-shadow .18s, filter .16s, transform .16s, opacity .18s; }
   .bar:hover { filter: brightness(1.22) saturate(1.05); transform: translateY(-2px); }
   .bars-box.finish-heavy .bar {
+    background: #35a982;
+    border-color: rgba(201,255,230,.28);
+    box-shadow: none;
     transition: height var(--bar-dur) cubic-bezier(.2,.8,.2,1), opacity .18s;
   }
+  .bars-box.finish-heavy .bar::before,
+  .bars-box.finish-heavy .bar::after { display: none; }
   .bars-box.finish-heavy .bar.sorted { animation: none; }
+  body.dense-data .bar {
+    box-shadow: none;
+    transition: height var(--bar-dur) cubic-bezier(.2,.8,.2,1), opacity .12s;
+  }
+  body.dense-data .bar .shine,
+  body.dense-data .bar::before,
+  body.dense-data .bar::after { display: none; }
   .bar.dim { opacity: .42; }
   .bar.compare { background: linear-gradient(180deg, #ffe8bf, #b07a2a);
     border: 1px solid var(--amber); box-shadow: 0 0 16px rgba(255,225,168,.55); opacity: 1; }
@@ -2382,10 +2413,12 @@ function delayConfig() {
 
 function fireworks() {
   if (reduceMotion) return;
+  const heavy = engineA.state.data.length > 48 || compareMode;
+  // 大数据量/双算法模式下粒子节点较多，完成时只保留横幅与柱体扫光，避免主线程卡顿。
+  if (heavy) return;
   const wrap = document.getElementById('pane-a');
   const r = wrap.getBoundingClientRect();
-  const heavy = engineA.state.data.length > 48 || compareMode;
-  const burstCount = heavy ? 2 : 6;
+  const burstCount = 6;
   for (let i = 0; i < burstCount; i++) {
     setTimeout(() => {
       spawnClickFX(
@@ -2527,6 +2560,7 @@ function pause() {
 
 function resetAll() {
   pause();
+  document.body.classList.toggle('dense-data', original.length > 48);
   accumulatedMs = 0;
   runStartTs = 0;
   finishRankCounter = 0;
@@ -2638,11 +2672,12 @@ document.addEventListener('keydown', (e) => {
 });
 
 document.addEventListener('click', (e) => {
+  const compactFX = original.length > 48;
   if (holdRelease) {
     const hr = holdRelease; holdRelease = null;
-    if (performance.now() < hr.until) { spawnClickFX(hr.x, hr.y, { hue: hr.hue }); return; }
+    if (performance.now() < hr.until) { spawnClickFX(hr.x, hr.y, { hue: hr.hue, small: true, compact: compactFX }); return; }
   }
-  spawnClickFX(e.clientX, e.clientY);
+  spawnClickFX(e.clientX, e.clientY, { small: compactFX, compact: compactFX });
 });
 
 const cursorGlow = document.querySelector('.cursor-glow');
