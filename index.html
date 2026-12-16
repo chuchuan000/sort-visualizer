@@ -467,6 +467,13 @@
   .bars-box { position: relative; z-index: 1; display: flex; align-items: flex-end; gap: 2px;
     flex: 1; min-height: 320px; padding-top: 38px; cursor: crosshair; contain: layout style; }
   .bars-box.hide-vals .val { display: none; }
+  .bars-box.finish-heavy::after {
+    content: ""; position: absolute; inset: 0; z-index: 6; pointer-events: none;
+    background: linear-gradient(105deg, transparent 18%, rgba(190,255,226,.28) 48%, transparent 72%);
+    transform: translateX(-130%);
+    animation: finishSweep .72s cubic-bezier(.2,.8,.2,1) forwards;
+  }
+  @keyframes finishSweep { to { transform: translateX(130%); } }
   .bar { flex: 1; min-width: 2px; border-radius: 2px 2px 0 0; position: relative;
     overflow: hidden; transform-origin: 50% 100%;
     background: linear-gradient(180deg, #b9f1ff, #3f9fca);
@@ -475,6 +482,10 @@
     transition: height var(--bar-dur) cubic-bezier(.2,.8,.2,1), background .18s,
                 box-shadow .18s, filter .16s, transform .16s, opacity .18s; }
   .bar:hover { filter: brightness(1.22) saturate(1.05); transform: translateY(-2px); }
+  .bars-box.finish-heavy .bar {
+    transition: height var(--bar-dur) cubic-bezier(.2,.8,.2,1), opacity .18s;
+  }
+  .bars-box.finish-heavy .bar.sorted { animation: none; }
   .bar.dim { opacity: .42; }
   .bar.compare { background: linear-gradient(180deg, #ffe8bf, #b07a2a);
     border: 1px solid var(--amber); box-shadow: 0 0 16px rgba(255,225,168,.55); opacity: 1; }
@@ -953,7 +964,7 @@ function spawnClickFX(x, y, opts) {
     + '<i class="fx-ring c" style="--d:180ms"></i>'
     + '<i class="fx-burst"></i><i class="fx-hex"></i><i class="fx-cross"></i><i class="fx-core"></i>';
 
-  const count = opts.small ? 10 : 18;
+  const count = opts.compact ? 6 : (opts.small ? 10 : 18);
   for (let i = 0; i < count; i++) {
     const angle = (i / count) * 360 + rand(-9, 9);
     const dist = -rand(opts.small ? 42 : 58, opts.small ? 86 : 132);
@@ -963,17 +974,19 @@ function spawnClickFX(x, y, opts) {
       + '--pc:' + palette[i % 4] + ';--d:' + ((i % 5) * 18) + 'ms;'
       + '--dur:' + rand(620, 980).toFixed(0) + 'ms"></i>';
   }
-  for (let i = 0; i < 8; i++) {
-    html += '<i class="fx-dash" style="--a:' + rand(0, 360).toFixed(1) + 'deg;'
-      + '--dist:' + rand(32, 78).toFixed(0) + 'px;'
-      + '--pc:' + palette[i % 2] + ';--d:' + rand(0, 70).toFixed(0) + 'ms"></i>';
-  }
-  const glyphs = ['+', '◇', '0', '1', '×', '·', '∆', '⌁'];
-  for (let i = 0; i < 4; i++) {
-    html += '<span class="fx-glyph" style="--a:' + rand(0, 360).toFixed(1) + 'deg;'
-      + '--dist:' + (-rand(26, 66)).toFixed(0) + 'px;'
-      + '--pc:' + palette[(i + 1) % 4] + ';--d:' + rand(40, 140).toFixed(0) + 'ms">'
-      + glyphs[Math.floor(Math.random() * glyphs.length)] + '</span>';
+  if (!opts.compact) {
+    for (let i = 0; i < 8; i++) {
+      html += '<i class="fx-dash" style="--a:' + rand(0, 360).toFixed(1) + 'deg;'
+        + '--dist:' + rand(32, 78).toFixed(0) + 'px;'
+        + '--pc:' + palette[i % 2] + ';--d:' + rand(0, 70).toFixed(0) + 'ms"></i>';
+    }
+    const glyphs = ['+', '◇', '0', '1', '×', '·', '∆', '⌁'];
+    for (let i = 0; i < 4; i++) {
+      html += '<span class="fx-glyph" style="--a:' + rand(0, 360).toFixed(1) + 'deg;'
+        + '--dist:' + (-rand(26, 66)).toFixed(0) + 'px;'
+        + '--pc:' + palette[(i + 1) % 4] + ';--d:' + rand(40, 140).toFixed(0) + 'ms">'
+        + glyphs[Math.floor(Math.random() * glyphs.length)] + '</span>';
+    }
   }
   html += '<span class="fx-tag" style="--pc:' + c1 + '">' + hslToHex(hue, 92, 78) + '</span>';
 
@@ -1304,7 +1317,9 @@ setInterval(tickTag, 2400);
    4 · STATUS / STATS / CLOCK
    ═════════════════════════════════════════════════════════════ */
 function pulseNum(el) {
-  if (!el || (playing && currentSpeedDelay < 50)) return;
+  if (!el) return;
+  const heavyFinish = allFinished() && engineA.state.data.length > 48;
+  if ((playing && currentSpeedDelay < 50) || heavyFinish) return;
   el.classList.remove('pulse');
   requestAnimationFrame(() => el.classList.add('pulse'));
 }
@@ -1959,6 +1974,7 @@ function createEngine(cfg) {
   function render() {
     const n = state.data.length;
     ensureBars(n);
+    cfg.chartEl.classList.toggle('finish-heavy', state.finished && n > 48);
     const max = Math.max(1, ...state.data);
     const showVal = n <= (compareMode ? 24 : 32);
     cfg.chartEl.classList.toggle('hide-vals', !showVal);
@@ -2189,11 +2205,14 @@ function createEngine(cfg) {
     state.lastOp = 'DONE';
     state.lastMsg = 'DONE // 比较 ' + state.compareCount + ' / 交换 ' + state.swapCount + ' / 写入 ' + state.writeCount;
     render(); renderIndices(); updateProgress(); updatePaneHUD();
-    for (let i = 0; i < cfg.chartEl.children.length; i++) {
-      const bar = cfg.chartEl.children[i];
-      bar.classList.add('done-pulse');
-      bar.style.setProperty('--pulse-delay', (i * 10) + 'ms');
-      bar._prevCls = bar.className;
+    // 大数据量时逐柱脉冲会产生大量动画层，改用容器级扫光；小数据量保留原波浪效果。
+    if (state.data.length <= 48) {
+      for (let i = 0; i < cfg.chartEl.children.length; i++) {
+        const bar = cfg.chartEl.children[i];
+        bar.classList.add('done-pulse');
+        bar.style.setProperty('--pulse-delay', (i * 10) + 'ms');
+        bar._prevCls = bar.className;
+      }
     }
   }
 
@@ -2365,10 +2384,16 @@ function fireworks() {
   if (reduceMotion) return;
   const wrap = document.getElementById('pane-a');
   const r = wrap.getBoundingClientRect();
-  for (let i = 0; i < 6; i++) {
+  const heavy = engineA.state.data.length > 48 || compareMode;
+  const burstCount = heavy ? 2 : 6;
+  for (let i = 0; i < burstCount; i++) {
     setTimeout(() => {
-      spawnClickFX(r.left + rand(50, Math.max(60, r.width - 50)), r.top + rand(70, Math.max(80, r.height * 0.72)), { small: i % 2 === 0 });
-    }, i * 130);
+      spawnClickFX(
+        r.left + rand(50, Math.max(60, r.width - 50)),
+        r.top + rand(70, Math.max(80, r.height * 0.72)),
+        { small: true, compact: heavy }
+      );
+    }, i * (heavy ? 180 : 130));
   }
 }
 
