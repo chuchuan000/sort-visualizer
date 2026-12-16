@@ -368,15 +368,14 @@
   #side::-webkit-scrollbar-thumb { background: rgba(169,236,255,.25); border-radius: 2px; }
   .panel { padding: 13px 14px; font-size: 13px; }
   .panel, .stage-pane, #info-bar { --cut: 8px; position: relative; isolation: isolate;
-    border: 0; border-radius: 0; background: transparent; box-shadow: none;
-    filter: drop-shadow(0 0 8px rgba(143,232,255,.14)); }
+    border: 0; border-radius: 0; background: transparent; box-shadow: none; }
   .panel::before, .stage-pane::before, #info-bar::before { content: ""; position: absolute; inset: 0;
     z-index: -1; border: 1px solid rgba(160,225,255,.32);
-    background: linear-gradient(145deg, rgba(11,21,40,.78), rgba(8,14,28,.52));
+    background: linear-gradient(145deg, rgba(11,21,40,.80), rgba(8,14,28,.56));
     clip-path: polygon(var(--cut) 0, calc(100% - var(--cut)) 0, 100% var(--cut),
       100% calc(100% - var(--cut)), calc(100% - var(--cut)) 100%,
       var(--cut) 100%, 0 calc(100% - var(--cut)), 0 var(--cut));
-    box-shadow: inset 0 0 26px rgba(143,232,255,.05); }
+    box-shadow: inset 0 0 26px rgba(143,232,255,.06); }
   .panel::after, .stage-pane::after, #info-bar::after { content: ""; position: absolute; inset: 6px;
     z-index: 8; pointer-events: none; opacity: .65;
     background:
@@ -418,7 +417,7 @@
     display: flex; gap: 7px; align-items: center; pointer-events: none; flex-wrap: wrap; }
   .hud-chip { font: 10px/1 var(--mono); letter-spacing: .12em; color: rgba(220,245,255,.65);
     padding: 4px 8px; border: 1px solid rgba(160,225,255,.18);
-    background: rgba(6,12,26,.65); border-radius: 2px; backdrop-filter: blur(2px); }
+    background: rgba(6,12,26,.76); border-radius: 2px; }
   .hud-chip .led { display: inline-block; vertical-align: -1px; margin-right: 6px; }
   #hexTag { color: var(--cyan); text-shadow: 0 0 8px rgba(169,236,255,.4); }
   .phase-chip { color: var(--lilac); border-color: rgba(216,198,255,.28); }
@@ -466,7 +465,8 @@
     -webkit-mask-image: linear-gradient(to bottom, transparent, #000 10%, #000 82%, transparent);
     mask-image: linear-gradient(to bottom, transparent, #000 10%, #000 82%, transparent); }
   .bars-box { position: relative; z-index: 1; display: flex; align-items: flex-end; gap: 2px;
-    flex: 1; min-height: 320px; padding-top: 38px; cursor: crosshair; }
+    flex: 1; min-height: 320px; padding-top: 38px; cursor: crosshair; contain: layout style; }
+  .bars-box.hide-vals .val { display: none; }
   .bar { flex: 1; min-width: 2px; border-radius: 2px 2px 0 0; position: relative;
     overflow: hidden; transform-origin: 50% 100%;
     background: linear-gradient(180deg, #b9f1ff, #3f9fca);
@@ -529,11 +529,12 @@
     box-shadow: 0 0 8px rgba(216,198,255,.7);
     transition: left .16s ease, width .16s ease, opacity .16s ease; opacity: 0; }
   .range-fill.active { opacity: 1; }
-  .indices { display: flex; gap: 2px; margin-top: 3px; height: 16px; position: relative; z-index: 2; }
+  .indices { display: flex; gap: 2px; margin-top: 3px; height: 16px; position: relative; z-index: 2; contain: layout style; }
   .indices .cell { flex: 1; text-align: center; font-size: 10px; color: #6a95b4;
     font-family: var(--mono); position: relative; }
-  .indices .cell .ptr { position: absolute; top: -14px; left: 50%; transform: translateX(-50%);
+  .indices .cell .ptr { display: none; position: absolute; top: -14px; left: 50%; transform: translateX(-50%);
     color: var(--amber); font-weight: bold; text-shadow: 0 0 8px rgba(255,225,168,.6); }
+  .indices .cell.has-ptr .ptr { display: block; }
   .progress { height: 6px; background: rgba(169,236,255,.08); border-radius: 3px;
     overflow: hidden; margin-top: 8px; position: relative; z-index: 2;
     border: 1px solid rgba(169,236,255,.18); }
@@ -902,7 +903,7 @@ const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').match
 
 let original = [];
 let compareMode = false;
-let timer = null, playing = false;
+let timer = null, playing = false, currentSpeedDelay = 80;
 let muted = false, audioCtx = null, lastBeepAt = 0;
 let holdRelease = null;
 let runStartTs = 0, accumulatedMs = 0, finishRankCounter = 0;
@@ -1032,11 +1033,11 @@ setInterval(tickTag, 2400);
     };
   }
   function resize() {
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const dpr = Math.min(window.devicePixelRatio || 1, 1.25);
     w = window.innerWidth; h = window.innerHeight;
     canvas.width = Math.floor(w * dpr); canvas.height = Math.floor(h * dpr);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.lineCap = 'round';
-    const target = Math.round(Math.min(64, Math.max(28, (w * h) / 30000)));
+    const target = Math.round(Math.min(54, Math.max(24, (w * h) / 36000)));
     while (particles.length < target) particles.push(makeParticle());
     if (particles.length > target) particles.length = target;
   }
@@ -1048,7 +1049,7 @@ setInterval(tickTag, 2400);
   function drawHelix(hx, time) {
     const cx = hx.cx * w + Math.sin(time + hx.phase) * 36;
     const top = hx.top * h + Math.sin(time * 1.1 + hx.phase) * 10;
-    const span = hx.span * h, R = hx.radius * Math.min(w, h), N = 86;
+    const span = hx.span * h, R = hx.radius * Math.min(w, h), N = 46;
     const p1 = [], p2 = [];
     for (let i = 0; i <= N; i++) {
       const u = i / N, y = top + u * span;
@@ -1064,13 +1065,15 @@ setInterval(tickTag, 2400);
         const alpha = hx.alpha * (0.06 + d * 0.52) * (0.42 + wave * 0.95);
         const hueC = (((hue + Math.sin(u * 10 - time * 1.35 + hx.phase) * 18) % 360) + 360) % 360;
         ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y);
-        ctx.strokeStyle = 'hsla(' + hueC.toFixed(0) + ',92%,' + (76 + d * 8).toFixed(1) + '%,' + (alpha * 0.26).toFixed(3) + ')';
-        ctx.lineWidth = 4.5; ctx.stroke();
+        if (hx.nodes) {
+          ctx.strokeStyle = 'hsla(' + hueC.toFixed(0) + ',92%,' + (76 + d * 8).toFixed(1) + '%,' + (alpha * 0.26).toFixed(3) + ')';
+          ctx.lineWidth = 4.5; ctx.stroke();
+        }
         ctx.strokeStyle = 'hsla(' + hueC.toFixed(0) + ',96%,' + (84 + d * 4 + wave * 8).toFixed(1) + '%,' + alpha.toFixed(3) + ')';
         ctx.lineWidth = 1 + d * 1.2 + wave * 0.7; ctx.stroke();
       }
     }
-    for (let i = 3; i < N; i += 5) {
+    for (let i = 2; i < N; i += 3) {
       const a = p1[i], b = p2[i], d = 0.5 + (a.z + b.z) * 0.25, u = i / N;
       const wave = 0.5 + 0.5 * Math.sin(u * 16 - time * 4.2 + hx.phase);
       const alpha = hx.alpha * (0.05 + d * 0.22) * (0.45 + wave * 0.95);
@@ -1095,11 +1098,14 @@ setInterval(tickTag, 2400);
     }
   }
   function frame(now) {
-    const dt = Math.min(60, now - last) || 16; last = now;
+    if (document.hidden || (last && now - last < 30)) {
+      requestAnimationFrame(frame); return;
+    }
+    const dt = Math.min(60, now - last) || 32; last = now;
     const time = now * 0.001 * motion;
     ctx.clearRect(0, 0, w, h); ctx.globalCompositeOperation = 'lighter';
     for (const p of particles) {
-      p.x += p.vx * dt; p.y += p.vy * dt; p.tw += 0.0022;
+      p.x += p.vx * dt; p.y += p.vy * dt; p.tw += 0.0038;
       if (p.y < -0.04) { p.y = 1.04; p.x = Math.random(); }
       if (p.x < -0.04) p.x = 1.04;
       if (p.x > 1.04) p.x = -0.04;
@@ -1119,9 +1125,9 @@ setInterval(tickTag, 2400);
   if (!canvas) return;
   const ctx = canvas.getContext('2d');
   const motion = reduceMotion ? 0.35 : 1;
-  let w = 0, h = 0;
+  let w = 0, h = 0, lastDraw = 0;
   function resize() {
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const dpr = Math.min(window.devicePixelRatio || 1, 1.25);
     w = canvas.clientWidth; h = canvas.clientHeight;
     if (!w || !h) return;
     canvas.width = Math.floor(w * dpr); canvas.height = Math.floor(h * dpr);
@@ -1132,7 +1138,7 @@ setInterval(tickTag, 2400);
     const time = now * 0.001 * motion;
     ctx.clearRect(0, 0, w, h); ctx.globalCompositeOperation = 'lighter';
     const cx = w * CFG.cx + Math.sin(time * 1.2) * w * 0.07;
-    const top = CFG.top * h + Math.sin(time) * 8, span = CFG.span * h, R = Math.min(w, h) * CFG.radius, N = 70;
+    const top = CFG.top * h + Math.sin(time) * 8, span = CFG.span * h, R = Math.min(w, h) * CFG.radius, N = 40;
     const p1 = [], p2 = [];
     for (let i = 0; i <= N; i++) {
       const u = i / N, y = top + u * span, ang = u * CFG.turns * Math.PI * 2 + CFG.phase + time * CFG.speed;
@@ -1151,7 +1157,7 @@ setInterval(tickTag, 2400);
         ctx.lineWidth = 1 + d + wave * 0.6; ctx.stroke();
       }
     }
-    for (let i = 3; i < N; i += 4) {
+    for (let i = 2; i < N; i += 3) {
       const a = p1[i], b = p2[i], d = 0.5 + (a.z + b.z) * 0.25, u = i / N;
       const wave = 0.5 + 0.5 * Math.sin(u * 15 - time * 4.0 + CFG.phase);
       const midHue = ((CFG.h1 + CFG.h2) / 2 + Math.sin(u * 9 - time * 1.4 + CFG.phase) * 18 + 720) % 360;
@@ -1162,8 +1168,11 @@ setInterval(tickTag, 2400);
     ctx.globalCompositeOperation = 'source-over';
   }
   function frame(now) {
-    if (!w || !h) resize();
-    if (w && h) draw(now);
+    if (!document.hidden && (!lastDraw || now - lastDraw >= 30)) {
+      lastDraw = now;
+      if (!w || !h) resize();
+      if (w && h) draw(now);
+    }
     requestAnimationFrame(frame);
   }
   resize();
@@ -1295,7 +1304,7 @@ setInterval(tickTag, 2400);
    4 · STATUS / STATS / CLOCK
    ═════════════════════════════════════════════════════════════ */
 function pulseNum(el) {
-  if (!el) return;
+  if (!el || (playing && currentSpeedDelay < 50)) return;
   el.classList.remove('pulse');
   requestAnimationFrame(() => el.classList.add('pulse'));
 }
@@ -1872,24 +1881,30 @@ function beep(freq) {
   } catch (e) {}
 }
 
+let lastLinkAt = 0, linkPool = 0;
 function linkBars(wrapEl, chartEl, i, j) {
   if (reduceMotion || !wrapEl || !chartEl) return;
-  if (wrapEl.querySelectorAll('.chart-link').length > 10) return;
-  const bi = chartEl.children[i], bj = chartEl.children[j];
-  if (!bi || !bj) return;
-  const wr = wrapEl.getBoundingClientRect();
-  const ri = bi.getBoundingClientRect(), rj = bj.getBoundingClientRect();
-  const x1 = ri.left + ri.width / 2 - wr.left, y1 = ri.top - wr.top;
-  const x2 = rj.left + rj.width / 2 - wr.left, y2 = rj.top - wr.top;
-  const dx = x2 - x1, dy = y2 - y1, len = Math.hypot(dx, dy);
-  if (len < 4) return;
-  const line = document.createElement('i');
-  line.className = 'chart-link';
-  line.style.setProperty('--lc', hsla(Math.random() * 360, 90, 80, .85));
-  line.style.left = x1 + 'px'; line.style.top = y1 + 'px'; line.style.width = len + 'px';
-  line.style.transform = 'rotate(' + (Math.atan2(dy, dx) * 180 / Math.PI).toFixed(2) + 'deg)';
-  wrapEl.appendChild(line);
-  setTimeout(() => line.remove(), 400);
+  const now = performance.now();
+  if (now - lastLinkAt < 45 || linkPool > 6) return;
+  lastLinkAt = now;
+  requestAnimationFrame(() => {
+    const bi = chartEl.children[i], bj = chartEl.children[j];
+    if (!bi || !bj) return;
+    const wr = wrapEl.getBoundingClientRect();
+    const ri = bi.getBoundingClientRect(), rj = bj.getBoundingClientRect();
+    const x1 = ri.left + ri.width / 2 - wr.left, y1 = ri.top - wr.top;
+    const x2 = rj.left + rj.width / 2 - wr.left, y2 = rj.top - wr.top;
+    const dx = x2 - x1, dy = y2 - y1, len = Math.hypot(dx, dy);
+    if (len < 4) return;
+    const line = document.createElement('i');
+    line.className = 'chart-link';
+    line.style.setProperty('--lc', hsla(Math.random() * 360, 90, 80, .85));
+    line.style.left = x1 + 'px'; line.style.top = y1 + 'px'; line.style.width = len + 'px';
+    line.style.transform = 'rotate(' + (Math.atan2(dy, dx) * 180 / Math.PI).toFixed(2) + 'deg)';
+    linkPool++;
+    wrapEl.appendChild(line);
+    setTimeout(() => { line.remove(); linkPool = Math.max(0, linkPool - 1); }, 380);
+  });
 }
 
 /* ═════════════════════════════════════════════════════════════
@@ -1917,13 +1932,23 @@ function createEngine(cfg) {
     lastLine: -1
   };
 
+  let idxCells = [], idxBuildKey = '', prevPtrIdxs = [], prevRangeKey = '';
+  const progressBarEl = cfg.progressEl.querySelector('div');
+
   function makeBar() {
     const bar = document.createElement('div');
     bar.className = 'bar';
     const shine = document.createElement('i');
     shine.className = 'shine';
     shine.style.animationDelay = rand(0, 4.6).toFixed(2) + 's';
+    const valEl = document.createElement('span');
+    valEl.className = 'val';
     bar.appendChild(shine);
+    bar.appendChild(valEl);
+    bar._valEl = valEl;
+    bar._prevH = '';
+    bar._prevCls = 'bar';
+    bar._prevVal = '';
     return bar;
   }
   function ensureBars(n) {
@@ -1932,62 +1957,94 @@ function createEngine(cfg) {
   }
 
   function render() {
-    ensureBars(state.data.length);
+    const n = state.data.length;
+    ensureBars(n);
     const max = Math.max(1, ...state.data);
-    const showVal = state.data.length <= (compareMode ? 24 : 32);
+    const showVal = n <= (compareMode ? 24 : 32);
+    cfg.chartEl.classList.toggle('hide-vals', !showVal);
     const rng = state.activeRange;
-    for (let i = 0; i < state.data.length; i++) {
+    for (let i = 0; i < n; i++) {
       const bar = cfg.chartEl.children[i];
       const v = state.data[i];
-      bar.style.height = (v / max * 100) + '%';
+      const hStr = (v / max * 100).toFixed(2) + '%';
+      if (bar._prevH !== hStr) {
+        bar.style.height = hStr;
+        bar._prevH = hStr;
+      }
       let cls = 'bar';
       if (state.sortedSet.has(i)) cls += ' sorted';
       else if (state.highlight[i]) cls += ' ' + state.highlight[i];
       else if (state.pivotSet.has(i)) cls += ' pivot';
       else if (rng && (i < rng[0] || i > rng[1])) cls += ' dim';
-      bar.className = cls;
-
-      let valEl = bar.querySelector('.val');
+      if (bar._prevCls !== cls) {
+        bar.className = cls;
+        bar._prevCls = cls;
+      }
       if (showVal) {
-        if (!valEl) { valEl = document.createElement('span'); valEl.className = 'val'; bar.appendChild(valEl); }
-        valEl.textContent = v;
-      } else if (valEl) {
-        valEl.remove();
+        const vs = String(v);
+        if (bar._prevVal !== vs) {
+          bar._valEl.textContent = vs;
+          bar._prevVal = vs;
+        }
       }
     }
     if (cfg.rangeEl) {
-      if (rng && state.data.length > 0 && !state.finished) {
-        const leftPct = (rng[0] / state.data.length) * 100;
-        const widthPct = ((rng[1] - rng[0] + 1) / state.data.length) * 100;
-        cfg.rangeEl.style.left = leftPct + '%';
-        cfg.rangeEl.style.width = widthPct + '%';
-        cfg.rangeEl.classList.add('active');
-      } else {
-        cfg.rangeEl.classList.remove('active');
+      const rk = (rng && n > 0 && !state.finished) ? (rng[0] + ',' + rng[1] + ',' + n) : 'off';
+      if (rk !== prevRangeKey) {
+        prevRangeKey = rk;
+        if (rk !== 'off') {
+          cfg.rangeEl.style.left = (rng[0] / n * 100).toFixed(2) + '%';
+          cfg.rangeEl.style.width = ((rng[1] - rng[0] + 1) / n * 100).toFixed(2) + '%';
+          cfg.rangeEl.classList.add('active');
+        } else {
+          cfg.rangeEl.classList.remove('active');
+        }
       }
     }
   }
 
   function renderIndices() {
-    cfg.indicesEl.innerHTML = '';
-    const limit = compareMode ? 28 : 42;
-    for (let i = 0; i < state.data.length; i++) {
-      const c = document.createElement('div');
-      c.className = 'cell';
-      c.textContent = state.data.length <= limit ? i : '';
-      if (state.highlight[i]) {
+    const n = state.data.length;
+    const key = n + '|' + (compareMode ? 1 : 0);
+    if (key !== idxBuildKey) {
+      idxBuildKey = key;
+      idxCells = [];
+      prevPtrIdxs = [];
+      const limit = compareMode ? 28 : 42;
+      const frag = document.createDocumentFragment();
+      for (let i = 0; i < n; i++) {
+        const c = document.createElement('div');
+        c.className = 'cell';
+        if (n <= limit) c.textContent = i;
         const p = document.createElement('span');
         p.className = 'ptr';
         p.textContent = '▼';
         c.appendChild(p);
+        frag.appendChild(c);
+        idxCells.push(c);
       }
-      cfg.indicesEl.appendChild(c);
+      cfg.indicesEl.innerHTML = '';
+      cfg.indicesEl.appendChild(frag);
+    }
+    for (let i = 0; i < prevPtrIdxs.length; i++) {
+      const c = idxCells[prevPtrIdxs[i]];
+      if (c) c.classList.remove('has-ptr');
+    }
+    prevPtrIdxs = [];
+    for (const k in state.highlight) {
+      const idx = Number(k);
+      const c = idxCells[idx];
+      if (c) {
+        c.classList.add('has-ptr');
+        prevPtrIdxs.push(idx);
+      }
     }
   }
 
   function updateProgress() {
-    const bar = cfg.progressEl.querySelector('div');
-    if (bar) bar.style.width = (state.actions.length ? state.actIdx / state.actions.length * 100 : 0) + '%';
+    if (progressBarEl) {
+      progressBarEl.style.width = (state.actions.length ? state.actIdx / state.actions.length * 100 : 0).toFixed(2) + '%';
+    }
   }
 
   function updatePaneHUD() {
@@ -2132,37 +2189,48 @@ function createEngine(cfg) {
     state.lastOp = 'DONE';
     state.lastMsg = 'DONE // 比较 ' + state.compareCount + ' / 交换 ' + state.swapCount + ' / 写入 ' + state.writeCount;
     render(); renderIndices(); updateProgress(); updatePaneHUD();
-    cfg.chartEl.querySelectorAll('.bar').forEach((bar, i) => {
+    for (let i = 0; i < cfg.chartEl.children.length; i++) {
+      const bar = cfg.chartEl.children[i];
       bar.classList.add('done-pulse');
       bar.style.setProperty('--pulse-delay', (i * 10) + 'ms');
-    });
+      bar._prevCls = bar.className;
+    }
+  }
+
+  function advance(withSound) {
+    if (state.finished) return null;
+    if (state.actIdx >= state.actions.length) {
+      finish(++finishRankCounter);
+      return null;
+    }
+    state.history.push(snapshot());
+    const act = applyAction(state.actions[state.actIdx], withSound);
+    state.actIdx++;
+    if (state.actIdx >= state.actions.length && (act.type === 'mark_sorted' || act.type === 'mark_sorted_range')) {
+      finish(++finishRankCounter);
+      return null;
+    }
+    return act;
+  }
+
+  function flush(act, withEffects) {
+    if (state.finished) return;
+    render(); renderIndices(); updateProgress(); updatePaneHUD();
+    if (!act || !withEffects) return;
+    if (act.type === 'compare' || act.type === 'compare_virtual') {
+      linkBars(cfg.wrapEl, cfg.chartEl, act.i, act.j);
+    } else if (act.type === 'swap') {
+      [act.i, act.j].forEach(k => {
+        const b = cfg.chartEl.children[k];
+        if (b) { b.classList.add('flash'); b._prevCls = b.className; }
+      });
+    }
   }
 
   function stepOnce(withEffects) {
-    if (state.finished) return false;
-    if (state.actIdx >= state.actions.length) {
-      finish(++finishRankCounter);
-      return true;
-    }
-    state.history.push(snapshot());
-    const act = applyAction(state.actions[state.actIdx], withEffects);
-    state.actIdx++;
-    render(); renderIndices(); updateProgress(); updatePaneHUD();
-    if (withEffects && (act.type === 'compare' || act.type === 'compare_virtual')) {
-      linkBars(cfg.wrapEl, cfg.chartEl, act.i, act.j);
-    }
-    if (withEffects && act.type === 'swap') {
-      [act.i, act.j].forEach(k => { const b = cfg.chartEl.children[k]; if (b) b.classList.add('flash'); });
-    }
-    // If all remaining actions are just metadata or we hit the end:
-    if (state.actIdx >= state.actions.length) {
-      // Allow a brief pause only if last visual was a swap/overwrite; if mark_sorted, finish cleanly
-      if (act.type === 'mark_sorted' || act.type === 'mark_sorted_range') {
-        finish(++finishRankCounter);
-        return true;
-      }
-    }
-    return false;
+    const act = advance(withEffects);
+    if (act) flush(act, withEffects);
+    return state.finished;
   }
 
   function reset(algoName, baseArr) {
@@ -2187,7 +2255,7 @@ function createEngine(cfg) {
     render(); renderIndices(); updateProgress(); updatePaneHUD();
   }
 
-  return { state, reset, stepOnce, snapshot, restore, updatePaneHUD, render };
+  return { state, reset, stepOnce, advance, flush, snapshot, restore, updatePaneHUD, render };
 }
 
 const engineA = createEngine({
@@ -2223,18 +2291,28 @@ const engineB = createEngine({
 /* ═════════════════════════════════════════════════════════════
    8 · UI SYNCHRONIZATION & PLAYBACK CONTROL
    ═════════════════════════════════════════════════════════════ */
+let pseudoLineEls = [], prevPseudoLine = -1;
 function renderMeta() {
   const m = ALGO_META[algoSel.value];
   document.getElementById('algoInfo').innerHTML =
     m.kv.map(([k, v]) => '<div class="kv"><span class="k">' + k + '</span><span class="v">' + v + '</span></div>').join('')
     + '<div class="algo-desc">' + m.desc + '</div>';
-  document.getElementById('pseudo').innerHTML =
+  const pseudoEl = document.getElementById('pseudo');
+  pseudoEl.innerHTML =
     m.pseudo.map((ln, i) => '<span class="ln" data-ln="' + i + '">' + ln + '</span>').join('');
+  pseudoLineEls = Array.from(pseudoEl.children);
+  prevPseudoLine = -1;
 }
 
 function highlightPseudo(line) {
-  document.querySelectorAll('#pseudo .ln').forEach(el =>
-    el.classList.toggle('active', parseInt(el.dataset.ln) === line));
+  if (line === prevPseudoLine) return;
+  if (prevPseudoLine >= 0 && pseudoLineEls[prevPseudoLine]) {
+    pseudoLineEls[prevPseudoLine].classList.remove('active');
+  }
+  if (line >= 0 && pseudoLineEls[line]) {
+    pseudoLineEls[line].classList.add('active');
+  }
+  prevPseudoLine = line;
 }
 
 function syncUI() {
@@ -2273,9 +2351,10 @@ function allFinished() {
 
 function delayConfig() {
   const sp = parseInt(document.getElementById('speed').value, 10);
-  // Speed 1..10: 360ms down to 8ms, with gentle batching at speed 9-10 for huge arrays
-  const delays = [360, 260, 180, 120, 80, 52, 32, 18, 10, 6];
+  // Speed 1..10: 360ms down to 10ms, with batching at speed 9-10 for smooth frame pacing
+  const delays = [360, 260, 180, 120, 80, 52, 32, 18, 12, 10];
   const d = delays[sp - 1] || 80;
+  currentSpeedDelay = d;
   const batch = sp === 10 ? 3 : (sp === 9 ? 2 : 1);
   const barDur = d >= 120 ? '0.20s' : (d >= 40 ? '0.09s' : '0s');
   document.documentElement.style.setProperty('--bar-dur', barDur);
@@ -2360,9 +2439,25 @@ function stopTimer() {
 function loop() {
   if (!playing) return;
   const { delay, batch } = delayConfig();
-  for (let k = 0; k < batch; k++) {
-    if (allFinished()) break;
-    stepAll(k === 0);
+  if (batch === 1) {
+    stepAll(true);
+  } else {
+    let lastA = null, lastB = null;
+    for (let k = 0; k < batch; k++) {
+      if (allFinished()) break;
+      if (!engineA.state.finished) {
+        const a = engineA.advance(k === 0);
+        if (a) lastA = a;
+      }
+      if (compareMode && !engineB.state.finished) {
+        const b = engineB.advance(false);
+        if (b) lastB = b;
+      }
+    }
+    if (lastA) engineA.flush(lastA, true);
+    if (compareMode && lastB) engineB.flush(lastB, false);
+    syncUI();
+    if (allFinished()) onAllComplete();
   }
   if (!allFinished() && playing) timer = setTimeout(loop, delay);
 }
