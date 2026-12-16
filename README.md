@@ -106,3 +106,5 @@ sort-visualizer/
 ## 七、开源协议
 
 本项目基于 **MIT License** 开源，完整条款请参阅仓库内的 [LICENSE](LICENSE) 文件。
+
+> **课堂演示提示**：演示前请确认本地已安装 Python 3.8+，优先运行 `python main.py` 展示桌面端。
