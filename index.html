@@ -2386,20 +2386,24 @@ function onAllComplete() {
   engineA.updatePaneHUD();
   if (compareMode) engineB.updatePaneHUD();
 
-  if (compareMode) {
-    const a = engineA.state, b = engineB.state;
-    const winner = a.finishRank === 1 ? a.algo : b.algo;
-    bannerEl.innerHTML = '🏆 对比完成 · ' + winner + ' 率先完工<br>'
-      + '<span style="font-size:13px;color:#8fb8d8">'
-      + a.algo + ' (' + a.actions.length + '步) vs ' + b.algo + ' (' + b.actions.length + '步)</span>';
-  } else {
-    const s = engineA.state;
-    bannerEl.innerHTML = '✓ 排序完成<br><span style="font-size:13px;color:#8fb8d8">比较 '
-      + s.compareCount + ' · 交换 ' + s.swapCount + ' · 写入 ' + s.writeCount + '</span>';
-  }
-  bannerEl.style.display = 'block';
-  setTimeout(() => { bannerEl.style.display = 'none'; }, 1900);
-  fireworks();
+  // 先让最终柱状图和统计数字完成绘制，再显示横幅与粒子特效，避免结束瞬间集中创建 DOM。
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    if (!allFinished()) return;
+    if (compareMode) {
+      const a = engineA.state, b = engineB.state;
+      const winner = a.finishRank === 1 ? a.algo : b.algo;
+      bannerEl.innerHTML = '🏆 对比完成 · ' + winner + ' 率先完工<br>'
+        + '<span style="font-size:13px;color:#8fb8d8">'
+        + a.algo + ' (' + a.actions.length + '步) vs ' + b.algo + ' (' + b.actions.length + '步)</span>';
+    } else {
+      const s = engineA.state;
+      bannerEl.innerHTML = '✓ 排序完成<br><span style="font-size:13px;color:#8fb8d8">比较 '
+        + s.compareCount + ' · 交换 ' + s.swapCount + ' · 写入 ' + s.writeCount + '</span>';
+    }
+    bannerEl.style.display = 'block';
+    setTimeout(() => { bannerEl.style.display = 'none'; }, 1900);
+    fireworks();
+  }));
 }
 
 function stepAll(withEffects) {
@@ -2465,12 +2469,17 @@ function start() {
   if (allFinished()) resetAll();
   if (playing) return;
   playing = true;
-  runStartTs = performance.now();
   startBtn.disabled = true;
   pauseBtn.classList.add('running');
   engineA.updatePaneHUD();
   if (compareMode) engineB.updatePaneHUD();
-  loop();
+  // 在用户点击手势中提前解锁音频，避免首个比较音与首帧渲染争抢主线程。
+  if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+  requestAnimationFrame(() => {
+    if (!playing) return;
+    runStartTs = performance.now();
+    loop();
+  });
 }
 function pause() {
   const was = playing;
