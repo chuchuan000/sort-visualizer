@@ -28,8 +28,8 @@ class SortVisualizer:
     def __init__(self, root):
         self.root = root
         self.root.title("SORT-VISUALIZER // 经典排序算法可视化演示器")
-        self.root.geometry("1040x700")
-        self.root.minsize(860, 600)
+        self.root.geometry("1160x720")
+        self.root.minsize(960, 620)
 
         # 运行状态
         self.data = []
@@ -80,13 +80,13 @@ class SortVisualizer:
         self.mode_box.pack(side=tk.LEFT, padx=(0, 8))
         self.mode_box.bind("<<ComboboxSelected>>", lambda e: self.generate_data())
 
-        ttk.Button(bar, text="生成数据", command=self.generate_data).pack(side=tk.LEFT, padx=2)
-        self.start_btn = ttk.Button(bar, text="开始", command=self.start)
+        ttk.Button(bar, text="生成", command=self.generate_data, width=5).pack(side=tk.LEFT, padx=2)
+        self.start_btn = ttk.Button(bar, text="开始", command=self.start, width=5)
         self.start_btn.pack(side=tk.LEFT, padx=2)
-        ttk.Button(bar, text="暂停", command=self.pause).pack(side=tk.LEFT, padx=2)
-        ttk.Button(bar, text="单步", command=self.step_once).pack(side=tk.LEFT, padx=2)
-        ttk.Button(bar, text="上一步", command=self.step_back).pack(side=tk.LEFT, padx=2)
-        ttk.Button(bar, text="重置", command=self.reset).pack(side=tk.LEFT, padx=2)
+        ttk.Button(bar, text="暂停", command=self.pause, width=5).pack(side=tk.LEFT, padx=2)
+        ttk.Button(bar, text="单步", command=self.step_once, width=5).pack(side=tk.LEFT, padx=2)
+        ttk.Button(bar, text="上一步", command=self.step_back, width=6).pack(side=tk.LEFT, padx=2)
+        ttk.Button(bar, text="重置", command=self.reset, width=5).pack(side=tk.LEFT, padx=2)
 
         # 速度滑块：数值越大越快（延迟越小）
         ttk.Label(bar, text="速度").pack(side=tk.LEFT, padx=(12, 2))
@@ -378,8 +378,9 @@ class SortVisualizer:
 
     def apply_action(self, action):
         """把一个排序动作翻译成颜色高亮与计数。"""
-        self.highlight = {}
         t = action["type"]
+        if t != "unmark_pivot":
+            self.highlight = {}
 
         if t == "compare":
             i, j = action["i"], action["j"]
@@ -426,6 +427,7 @@ class SortVisualizer:
 
         elif t == "unmark_pivot":
             self.pivot_set.discard(action["i"])
+            self.current_step = f"取消基准/极值标记：a[{action['i']}]"
 
         elif t == "range":
             self.active_range = (action["lo"], action["hi"])
