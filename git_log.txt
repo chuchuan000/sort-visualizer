@@ -1,0 +1,274 @@
+# sort-visualizer 完整 Git 提交历史与分支合并日志
+# 仓库地址：https://github.com/chuchuan000/sort-visualizer
+# 导出命令：git log --all --graph --decorate --stat
+# 说明：本文件供离线直接审阅；本包根目录隐藏的 .git/ 目录保留全部原始提交对象。
+# ----------------------------------------------------------------------------
+
+# ==================== 简洁分支拓扑图 ====================
+* 2118b98 | sort-visualizer-dev | 2026-12-24 | docs: finalize requirements, AI log, README and Git collaboration log
+*   bcdfb6e | sort-visualizer-dev | 2026-12-24 | chore: resolve merge conflict in README.md keeping both demo tips
+|\  
+| * 0a40547 | sort-visualizer-dev | 2026-12-24 | docs: add web version demo note in README
+* |   9117873 | sort-visualizer-dev | 2026-12-24 | Merge branch 'feature/unit-tests' into main
+|\ \  
+| * | 7ca75f3 | sort-visualizer-dev | 2026-12-24 | test: add unit tests for all 10 sorting algorithms
+|/ /  
+* | 1c99ccf | sort-visualizer-dev | 2026-12-24 | fix: support negative ints in radix_sort, batch Tkinter ticks, fix compare-mode rewind sync and tie badge
+* |   0244409 | Tianqilin | 2026-12-17 | Merge pull request #4 from chuchuan000/feature/docs-animation-polish
+|\ \  
+| * | e0418ee | Tianqilin | 2026-12-17 | perf: simplify dense-data rendering and improve algorithm group hierarchy
+| * | 3c412f9 | Tianqilin | 2026-12-17 | perf: reduce completion animation cost for large arrays
+| * | e17a3f9 | Tianqilin | 2026-12-17 | perf: defer playback first frame and completion effects
+| * | 5b5e818 | Tianqilin | 2026-12-17 | docs: add classroom demo guide and screenshot checklist
+|/ /  
+* |   6532b7b | Tianqilin | 2026-12-17 | Merge pull request #3 from chuchuan000/feature/docs-notes
+|\ \  
+| |/  
+|/|   
+| * dc93939 | Tianqilin | 2026-12-17 | docs: add classroom demo tips in README
+|/  
+* 88df0d6 | sort-visualizer-dev | 2026-12-16 | docs: assign individual roles and responsibilities for all 6 team members
+* 4d0378c | sort-visualizer-dev | 2026-12-16 | docs: add AI_Prompts_Log, runtime screenshots, review history, and polish README
+* 13c8bc3 | sort-visualizer-dev | 2026-12-16 | perf: reduce DOM thrashing, layout reflow, and canvas draw overhead while preserving visual effects
+* 2e7ae4f | sort-visualizer-dev | 2026-12-16 | feat: expand to 10 sorting algorithms, fix edge cases, add compare mode and overview modal
+*   66ea8a8 | chuchuan000 | 2026-12-16 | Merge pull request #2 from chuchuan000/docs/feature-proposal
+|\  
+| * 3c641ad | ZLSZJMZHHZ | 2026-12-03 | docs:补充分工表
+|/  
+* b67a6fc | chuchuan000 | 2026-11-06 | feat: 排序算法可视化初版（网页版 index.html + Python 备用版）
+*   2b3d0e0 | chuchuan000 | 2026-11-06 | Merge pull request #1 from chuchuan000/docs/feature-proposal
+|\  
+| * 7fdc50d | chuchuan000 | 2026-11-06 | docs: add project requirements and design with reference image
+|/  
+* d2cc5fc | chuchuan000 | 2026-11-05 | Initial commit
+
+# ==================== 详细提交与文件变更统计 ====================
+* commit 2118b9826adb66dc45edb2ee509634b9912801d7
+| Author: sort-visualizer-dev <dev@example.local>
+| Date:   2026-12-24
+| 
+|     docs: finalize requirements, AI log, README and Git collaboration log
+| 
+|  AI_Prompts_Log.md                  |  44 ++++++-
+|  Git_Collaboration_Log.md           | 128 ++++++++++++++++++++
+|  Project_Requirements_and_Design.md | 229 ++++++++++++++++++++++-------------
+|  README.md                          |  66 ++++++++--
+|  4 files changed, 365 insertions(+), 102 deletions(-)
+|   
+*   commit bcdfb6e7bac0ea44a65b944360e9d5bf6a0a8778
+|\  Merge: 9117873 0a40547
+| | Author: sort-visualizer-dev <dev@example.local>
+| | Date:   2026-12-24
+| | 
+| |     chore: resolve merge conflict in README.md keeping both demo tips
+| | 
+| * commit 0a4054792279d3d1200d16382af58a08ef96f892
+| | Author: sort-visualizer-dev <dev@example.local>
+| | Date:   2026-12-24
+| | 
+| |     docs: add web version demo note in README
+| | 
+| |  README.md | 2 ++
+| |  1 file changed, 2 insertions(+)
+| |   
+* |   commit 91178735a349d55628091a214814489f5830c04a
+|\ \  Merge: 1c99ccf 7ca75f3
+| | | Author: sort-visualizer-dev <dev@example.local>
+| | | Date:   2026-12-24
+| | | 
+| | |     Merge branch 'feature/unit-tests' into main
+| | | 
+| * | commit 7ca75f3c9e08c82f5b0430830b362cfb11176411
+|/ /  Author: sort-visualizer-dev <dev@example.local>
+| |   Date:   2026-12-24
+| |   
+| |       test: add unit tests for all 10 sorting algorithms
+| |   
+| |    tests/test_sorters.py | 105 ++++++++++++++++++++++++++++++++++++++++++++
+| |    1 file changed, 105 insertions(+)
+| | 
+* | commit 1c99ccfc3546c1411eb6035f548e3e79b80cb466
+| | Author: sort-visualizer-dev <dev@example.local>
+| | Date:   2026-12-24
+| | 
+| |     fix: support negative ints in radix_sort, batch Tkinter ticks, fix compare-mode rewind sync and tie badge
+| | 
+| |  app.py     | 29 ++++++++++++++++++++--------
+| |  index.html | 61 +++++++++++++++++++++++++++++++++++++++-------------------
+| |  sorters.py | 12 ++++++++----
+| |  3 files changed, 70 insertions(+), 32 deletions(-)
+| |   
+* |   commit 024440992667ab8839050ea8e3149c279b9e6a58
+|\ \  Merge: 6532b7b e0418ee
+| | | Author: Tianqilin <3540581854@qq.com>
+| | | Date:   2026-12-17
+| | | 
+| | |     Merge pull request #4 from chuchuan000/feature/docs-animation-polish
+| | |     
+| | |     docs: add classroom guide and optimize dense-data playback
+| | | 
+| * | commit e0418ee661257e860ec0b79fc1e8652b2bfc5c8b
+| | | Author: Tianqilin <257001424+wukexingtiantiankaixin@users.noreply.github.com>
+| | | Date:   2026-12-17
+| | | 
+| | |     perf: simplify dense-data rendering and improve algorithm group hierarchy
+| | | 
+| | |  index.html | 49 ++++++++++++++++++++++++++++++++++++++++++-------
+| | |  1 file changed, 42 insertions(+), 7 deletions(-)
+| | | 
+| * | commit 3c412f9043839fc69091453dab97cfca9e8733a2
+| | | Author: Tianqilin <257001424+wukexingtiantiankaixin@users.noreply.github.com>
+| | | Date:   2026-12-17
+| | | 
+| | |     perf: reduce completion animation cost for large arrays
+| | | 
+| | |  index.html | 67 ++++++++++++++++++++++++++++++++++++++------------------
+| | |  1 file changed, 46 insertions(+), 21 deletions(-)
+| | | 
+| * | commit e17a3f9fe4d8cf43998bf5076bc2b28d6c0b0c22
+| | | Author: Tianqilin <257001424+wukexingtiantiankaixin@users.noreply.github.com>
+| | | Date:   2026-12-17
+| | | 
+| | |     perf: defer playback first frame and completion effects
+| | | 
+| | |  index.html | 41 +++++++++++++++++++++++++----------------
+| | |  1 file changed, 25 insertions(+), 16 deletions(-)
+| | | 
+| * | commit 5b5e818ba1b2d99e2aad6c794e8756be1806b897
+|/ /  Author: Tianqilin <257001424+wukexingtiantiankaixin@users.noreply.github.com>
+| |   Date:   2026-12-17
+| |   
+| |       docs: add classroom demo guide and screenshot checklist
+| |   
+| |    README.md | 26 ++++++++++++++++++++++++++
+| |    1 file changed, 26 insertions(+)
+| |   
+* |   commit 6532b7bb887f0362c663536c61fb8d7091711a89
+|\ \  Merge: 88df0d6 dc93939
+| |/  Author: Tianqilin <3540581854@qq.com>
+|/|   Date:   2026-12-17
+| |   
+| |       Merge pull request #3 from chuchuan000/feature/docs-notes
+| |       
+| |       docs: add classroom demo tips in README
+| | 
+| * commit dc939391a27bf97641e37854f4d7772c59120f27
+|/  Author: Tianqilin <257001424+wukexingtiantiankaixin@users.noreply.github.com>
+|   Date:   2026-12-17
+|   
+|       docs: add classroom demo tips in README
+|   
+|    README.md | 2 ++
+|    1 file changed, 2 insertions(+)
+| 
+* commit 88df0d6695ebf620270a4a0105a42b3e7ff31cdc
+| Author: sort-visualizer-dev <dev@example.local>
+| Date:   2026-12-16
+| 
+|     docs: assign individual roles and responsibilities for all 6 team members
+| 
+|  Project_Requirements_and_Design.md | 13 +++++++------
+|  README.md                          | 12 ++++++------
+|  2 files changed, 13 insertions(+), 12 deletions(-)
+| 
+* commit 4d0378c4e349340b344e0cc1706c55e54660b65d
+| Author: sort-visualizer-dev <dev@example.local>
+| Date:   2026-12-16
+| 
+|     docs: add AI_Prompts_Log, runtime screenshots, review history, and polish README
+| 
+|  AI_Prompts_Log.md                  | 103 +++++++++++++++++++++++++++++++++++
+|  Project_Requirements_and_Design.md |  32 ++++++++---
+|  README.md                          | 103 ++++++++++++++++++++++++++++++-----
+|  app.py                             |  20 ++++---
+|  docs/images/desktop-demo.png       | Bin 0 -> 53761 bytes
+|  docs/images/web-compare.png        | Bin 0 -> 551912 bytes
+|  docs/images/web-single.png         | Bin 0 -> 555783 bytes
+|  7 files changed, 226 insertions(+), 32 deletions(-)
+| 
+* commit 13c8bc365b9fabb9a81725036d998b2325ad6808
+| Author: sort-visualizer-dev <dev@example.local>
+| Date:   2026-12-16
+| 
+|     perf: reduce DOM thrashing, layout reflow, and canvas draw overhead while preserving visual effects
+| 
+|  index.html | 289 +++++++++++++++++++++++++++++++++++++++--------------------
+|  1 file changed, 192 insertions(+), 97 deletions(-)
+| 
+* commit 2e7ae4fdfc54b5d022ef6686092c2c86adf33b52
+| Author: sort-visualizer-dev <dev@example.local>
+| Date:   2026-12-16
+| 
+|     feat: expand to 10 sorting algorithms, fix edge cases, add compare mode and overview modal
+| 
+|  README.md  |   35 +-
+|  app.py     |  390 ++++++++--
+|  index.html | 2439 +++++++++++++++++++++++++++++++++++-----------------------
+|  sorters.py |  354 ++++++++-
+|  4 files changed, 2147 insertions(+), 1071 deletions(-)
+|   
+*   commit 66ea8a86e2a870ab4d2b882b064dbeed84314324
+|\  Merge: b67a6fc 3c641ad
+| | Author: chuchuan000 <2625958917@qq.com>
+| | Date:   2026-12-16
+| | 
+| |     Merge pull request #2 from chuchuan000/docs/feature-proposal
+| |     
+| |     docs:补充分工表
+| | 
+| * commit 3c641ada2d080c9958adf22376e5501a18f14791
+|/  Author: ZLSZJMZHHZ <1900957117@qq.com>
+|   Date:   2026-12-03
+|   
+|       docs:补充分工表
+|   
+|    Project_Requirements_and_Design.md | 13 ++++++-------
+|    1 file changed, 6 insertions(+), 7 deletions(-)
+| 
+* commit b67a6fc9c26ab43a394acb8db34ca8e414f53187
+| Author: chuchuan000 <2625958917@qq.com>
+| Date:   2026-11-06
+| 
+|     feat: 排序算法可视化初版（网页版 index.html + Python 备用版）
+|     
+|     - 四种排序：冒泡/选择/插入/快速，柱状图动画演示
+|     - 开始/暂停/单步/上一步/重置，速度与数量可调
+|     - 算法复杂度面板、伪代码联动高亮、颜色图例、进度条
+|     - 数据模式：随机/近乎有序/逆序/大量重复
+|     - 音效反馈、键盘快捷键、完成动画
+| 
+|  app.py     |  237 +++++++
+|  index.html | 2017 ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+|  main.py    |    6 +
+|  sorters.py |  112 ++++
+|  4 files changed, 2372 insertions(+)
+|   
+*   commit 2b3d0e057bcf052a8b26ad25f399e7742c6184c7
+|\  Merge: d2cc5fc 7fdc50d
+| | Author: chuchuan000 <2625958917@qq.com>
+| | Date:   2026-11-06
+| | 
+| |     Merge pull request #1 from chuchuan000/docs/feature-proposal
+| |     
+| |     docs: add project requirements and design with reference image
+| | 
+| * commit 7fdc50d79fcd9ee85db02a3e3b174a1fb0230986
+|/  Author: chuchuan000 <2625958917@qq.com>
+|   Date:   2026-11-06
+|   
+|       docs: add project requirements and design with reference image
+|   
+|    Project_Requirements_and_Design.md | 193 +++++++++++++++++++++++++++++++++
+|    docs/images/reference.jpg          | Bin 0 -> 183673 bytes
+|    2 files changed, 193 insertions(+)
+| 
+* commit d2cc5fc7bec21d04a4685fadc954d1eb12215058
+  Author: chuchuan000 <2625958917@qq.com>
+  Date:   2026-11-05
+  
+      Initial commit
+  
+   .gitignore | 220 +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+   LICENSE    |  21 ++++++
+   README.md  |   2 +
+   3 files changed, 243 insertions(+)
