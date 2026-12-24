@@ -206,8 +206,12 @@ class SortVisualizer:
     def draw_bars(self):
         """根据 self.data 重绘柱状图、数值标签与活动区间指示条。"""
         self.canvas.delete("all")
-        cw = self.canvas.winfo_width() or 980
-        ch = self.canvas.winfo_height() or 500
+        cw = self.canvas.winfo_width()
+        ch = self.canvas.winfo_height()
+        if cw < 50:
+            cw = 980
+        if ch < 50:
+            ch = 500
         n = len(self.data)
         if n == 0:
             return
@@ -346,13 +350,16 @@ class SortVisualizer:
 
         done = False
         for _ in range(batch):
-            done = self._run_one_step()
+            done = self._run_one_step(redraw=False)
             if done:
                 break
-        if not done and self.playing:
-            self._after_id = self.root.after(delay, self._tick)
+        if not done:
+            self.draw_bars()
+            self.update_info()
+            if self.playing:
+                self._after_id = self.root.after(delay, self._tick)
 
-    def _run_one_step(self):
+    def _run_one_step(self, redraw=True):
         try:
             action = next(self.gen)
         except StopIteration:
@@ -372,8 +379,9 @@ class SortVisualizer:
         self.history.append(self._snapshot())
         self.step_count += 1
         self.apply_action(action)
-        self.draw_bars()
-        self.update_info()
+        if redraw:
+            self.draw_bars()
+            self.update_info()
         return False
 
     def apply_action(self, action):
@@ -461,6 +469,11 @@ class SortVisualizer:
 
 
 def main():
+    try:
+        import ctypes
+        ctypes.windll.shcore.SetProcessDpiAwareness(1)
+    except Exception:
+        pass
     root = tk.Tk()
     app = SortVisualizer(root)
     root.bind("<Configure>", lambda e: app.draw_bars() if e.widget == root else None)

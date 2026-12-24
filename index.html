@@ -948,7 +948,7 @@ let compareMode = false;
 let timer = null, playing = false, currentSpeedDelay = 80;
 let muted = false, audioCtx = null, lastBeepAt = 0;
 let holdRelease = null;
-let runStartTs = 0, accumulatedMs = 0, finishRankCounter = 0;
+let runStartTs = 0, accumulatedMs = 0, finishRankCounter = 0, isCompareTie = false;
 
 const rand = (a, b) => a + Math.random() * (b - a);
 const norm = h => ((h % 360) + 360) % 360;
@@ -2102,7 +2102,9 @@ function createEngine(cfg) {
     if (cfg.paneWriteEl) cfg.paneWriteEl.textContent = state.writeCount;
     if (cfg.paneBadgeEl) {
       if (state.finished) {
-        cfg.paneBadgeEl.textContent = state.finishRank ? ('🏆 #' + state.finishRank + ' 完成') : 'DONE';
+        cfg.paneBadgeEl.textContent = (compareMode && isCompareTie)
+          ? '🏆 平局'
+          : (state.finishRank ? ('🏆 #' + state.finishRank + ' 完成') : 'DONE');
         cfg.paneBadgeEl.className = 'pane-badge win';
       } else {
         cfg.paneBadgeEl.textContent = playing ? 'RUNNING' : (state.actIdx > 0 ? 'PAUSED' : 'READY');
@@ -2411,22 +2413,26 @@ function delayConfig() {
   return { delay: d, batch };
 }
 
+let bannerTimer = null;
+function clearBanner() {
+  if (bannerTimer) { clearTimeout(bannerTimer); bannerTimer = null; }
+  bannerEl.style.display = 'none';
+}
+
 function fireworks() {
   if (reduceMotion) return;
-  const heavy = engineA.state.data.length > 48 || compareMode;
   // 大数据量/双算法模式下粒子节点较多，完成时只保留横幅与柱体扫光，避免主线程卡顿。
-  if (heavy) return;
+  if (engineA.state.data.length > 48 || compareMode) return;
   const wrap = document.getElementById('pane-a');
   const r = wrap.getBoundingClientRect();
-  const burstCount = 6;
-  for (let i = 0; i < burstCount; i++) {
+  for (let i = 0; i < 6; i++) {
     setTimeout(() => {
       spawnClickFX(
         r.left + rand(50, Math.max(60, r.width - 50)),
         r.top + rand(70, Math.max(80, r.height * 0.72)),
-        { small: true, compact: heavy }
+        { small: true, compact: false }
       );
-    }, i * (heavy ? 180 : 130));
+    }, i * 130);
   }
 }
 
@@ -2440,6 +2446,7 @@ function onAllComplete() {
   startBtn.disabled = true;
   startBtn.textContent = '完成';
   pauseBtn.classList.remove('running');
+  isCompareTie = compareMode && (engineA.state.actions.length === engineB.state.actions.length);
   syncUI();
   engineA.updatePaneHUD();
   if (compareMode) engineB.updatePaneHUD();
@@ -2449,8 +2456,10 @@ function onAllComplete() {
     if (!allFinished()) return;
     if (compareMode) {
       const a = engineA.state, b = engineB.state;
-      const winner = a.finishRank === 1 ? a.algo : b.algo;
-      bannerEl.innerHTML = '🏆 对比完成 · ' + winner + ' 率先完工<br>'
+      const head = a.actions.length === b.actions.length
+        ? ('🏆 对比完成 · 平局（同为 ' + a.actions.length + ' 步）')
+        : ('🏆 对比完成 · ' + (a.finishRank === 1 ? a.algo : b.algo) + ' 率先完工');
+      bannerEl.innerHTML = head + '<br>'
         + '<span style="font-size:13px;color:#8fb8d8">'
         + a.algo + ' (' + a.actions.length + '步) vs ' + b.algo + ' (' + b.actions.length + '步)</span>';
     } else {
@@ -2458,8 +2467,9 @@ function onAllComplete() {
       bannerEl.innerHTML = '✓ 排序完成<br><span style="font-size:13px;color:#8fb8d8">比较 '
         + s.compareCount + ' · 交换 ' + s.swapCount + ' · 写入 ' + s.writeCount + '</span>';
     }
+    clearBanner();
     bannerEl.style.display = 'block';
-    setTimeout(() => { bannerEl.style.display = 'none'; }, 1900);
+    bannerTimer = setTimeout(() => { bannerEl.style.display = 'none'; bannerTimer = null; }, 1900);
     fireworks();
   }));
 }
@@ -2478,19 +2488,28 @@ function stepAll(withEffects) {
 
 function backAll() {
   pause();
-  const canA = engineA.state.history.length > 0;
-  const canB = compareMode && engineB.state.history.length > 0;
-  if (!canA && !canB) return;
+  const maxHist = Math.max(
+    engineA.state.history.length,
+    compareMode ? engineB.state.history.length : 0
+  );
+  if (maxHist === 0) return;
 
-  if (canA) engineA.restore(engineA.state.history.pop());
-  if (canB) engineB.restore(engineB.state.history.pop());
+  // 按全局步数对齐回退，避免对比模式下先完工的一侧被提前多退一步导致失步
+  isCompareTie = false;
+  const targetHist = maxHist - 1;
+  if (engineA.state.history.length > targetHist) {
+    engineA.restore(engineA.state.history.pop());
+  }
+  if (compareMode && engineB.state.history.length > targetHist) {
+    engineB.restore(engineB.state.history.pop());
+  }
   finishRankCounter = Math.max(
-    engineA.state.finished ? 1 : 0,
-    (compareMode && engineB.state.finished) ? 1 : 0
+    engineA.state.finished ? engineA.state.finishRank : 0,
+    (compareMode && engineB.state.finished) ? engineB.state.finishRank : 0
   );
   startBtn.disabled = false;
   startBtn.textContent = '开始';
-  bannerEl.style.display = 'none';
+  clearBanner();
   syncUI();
   setLog('REWIND', 'REWIND', 'HOLD // 回退至步数 ' + engineA.state.actIdx + '/' + engineA.state.actions.length, false);
 }
@@ -2564,9 +2583,10 @@ function resetAll() {
   accumulatedMs = 0;
   runStartTs = 0;
   finishRankCounter = 0;
+  isCompareTie = false;
   startBtn.disabled = false;
   startBtn.textContent = '开始';
-  bannerEl.style.display = 'none';
+  clearBanner();
   engineA.reset(algoSel.value, original);
   engineB.reset(algoBSel.value, original);
   renderMeta();
@@ -2577,6 +2597,7 @@ function generate() {
   pause();
   const mode = document.getElementById('datamode').value;
   customBar.classList.toggle('visible', mode === 'custom');
+  if (mode !== 'custom') customErr.textContent = '';
   const n = parseInt(document.getElementById('size').value, 10);
   original = genData(n, mode);
   if (mode === 'custom') {

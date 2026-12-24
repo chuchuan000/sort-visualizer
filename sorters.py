@@ -346,15 +346,19 @@ def counting_sort(data):
 
 
 def radix_sort(data):
-    """基数排序（LSD 低位优先）：按个位、十位、百位依次分桶并收集。"""
+    """基数排序（LSD 低位优先）：按个位、十位、百位依次分桶并收集（兼容含负数整数）。"""
     n = len(data)
     if n <= 1:
         if n == 1:
             yield {"type": "mark_sorted", "i": 0}
         return
-    max_v = max(data)
+    min_v = min(data)
+    offset = -min_v if min_v < 0 else 0
+    if offset:
+        yield {"type": "phase", "label": f"含负数，执行非负偏移 (+{offset})"}
+    max_shifted = max(x + offset for x in data)
     max_exp = 1
-    while max_v // (max_exp * 10) > 0:
+    while max_shifted // (max_exp * 10) > 0:
         max_exp *= 10
 
     exp = 1
@@ -365,7 +369,7 @@ def radix_sort(data):
         yield {"type": "phase", "label": f"按{digit_name}分桶 (÷{exp})"}
         buckets = [[] for _ in range(10)]
         for i in range(n):
-            d = (data[i] // exp) % 10
+            d = ((data[i] + offset) // exp) % 10
             buckets[d].append(data[i])
             yield {"type": "scan", "i": i, "note": f"{digit_name}分配：{data[i]} → 桶[{d}]"}
         k = 0
