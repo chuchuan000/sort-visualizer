@@ -5,6 +5,8 @@
 # ----------------------------------------------------------------------------
 
 # ==================== 简洁分支拓扑图 ====================
+* 7879f12 | sort-visualizer-dev | 2026-12-24 | style: replace sharp DNA/grid background with soft Gemini-style flowing aurora ribbons and fix chart-dna resize loop
+* b01dbe7 | sort-visualizer-dev | 2026-12-24 | docs: export git_log.txt snapshot for offline grading
 * 2118b98 | sort-visualizer-dev | 2026-12-24 | docs: finalize requirements, AI log, README and Git collaboration log
 *   bcdfb6e | sort-visualizer-dev | 2026-12-24 | chore: resolve merge conflict in README.md keeping both demo tips
 |\  
@@ -43,6 +45,24 @@
 * d2cc5fc | chuchuan000 | 2026-11-05 | Initial commit
 
 # ==================== 详细提交与文件变更统计 ====================
+* commit 7879f12613d3edca2e74c8ab6126a1fe2ed35b5f
+| Author: sort-visualizer-dev <dev@example.local>
+| Date:   2026-12-24
+| 
+|     style: replace sharp DNA/grid background with soft Gemini-style flowing aurora ribbons and fix chart-dna resize loop
+| 
+|  index.html | 353 ++++++++++++++++++++++++++++++++++-------------------------
+|  1 file changed, 201 insertions(+), 152 deletions(-)
+| 
+* commit b01dbe7784610469484ddb164881a5b320c5416b
+| Author: sort-visualizer-dev <dev@example.local>
+| Date:   2026-12-24
+| 
+|     docs: export git_log.txt snapshot for offline grading
+| 
+|  git_log.txt | 274 ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+|  1 file changed, 274 insertions(+)
+| 
 * commit 2118b9826adb66dc45edb2ee509634b9912801d7
 | Author: sort-visualizer-dev <dev@example.local>
 | Date:   2026-12-24
