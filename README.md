@@ -106,3 +106,5 @@ sort-visualizer/
 ## 七、开源协议
 
 本项目基于 **MIT License** 开源，完整条款请参阅仓库内的 [LICENSE](LICENSE) 文件。
+
+> **演示环境说明**：网页版可直接双击 index.html 打开，支持双算法对比与自定义数组。
