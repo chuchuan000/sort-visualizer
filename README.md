@@ -134,3 +134,4 @@ sort-visualizer/
 本项目基于 **MIT License** 开源，完整条款请参阅仓库内的 [LICENSE](LICENSE) 文件。
 
 > **课堂演示提示**：演示前请确认本地已安装 Python 3.8+，优先运行 `python main.py` 展示桌面端。
+> **演示环境说明**：网页版可直接双击 `index.html` 打开，支持双算法对比与自定义数组。
